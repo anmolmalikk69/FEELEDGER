@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Student Portal — Fees</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Playfair+Display:wght@600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* CSS Variables - DIT Student Portal Theme */
+        :root {
+            --sidebar-bg: #1c3664;
+            --sidebar-contrast: rgba(255, 255, 255, 0.08);
+            --primary: #007bff;
+            --accent: #0056b3;
+            --muted: #6b7280;
+            --card-bg: #ffffff;
+            --panel-bg: #f4f7f6;
+            --danger: #dc3545;
+            --text: #0f1724;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            height: 100%;
+            font-family: "Inter", system-ui, -apple-system, sans-serif;
+            color: var(--text);
+            background: var(--panel-bg);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* Main Application Grid Layout */
+        .app {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            grid-template-rows: 72px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Topbar Header Style */
+        header.topbar {
+            grid-column: 1 / -1;
+            background: linear-gradient(90deg, var(--sidebar-bg), #284478);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(11, 37, 45, 0.16);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hamburger {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.06);
+            transition: all .18s;
+        }
+
+        .hamburger:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.09);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: 6px;
+        }
+
+        .brand .logo {
+            width: 48px;
+            height: 36px;
+            border-radius: 6px;
+            background: #fff;
+            color: var(--sidebar-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-family: "Playfair Display", serif;
+            box-shadow: 0 2px 8px rgba(2, 6, 23, 0.12);
+        }
+
+        .brand .title {
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: 0.2px;
+        }
+
+        .welcome {
+            margin-left: 14px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.92);
+            font-size: 14px;
+        }
+
+        .welcome .email {
+            color: #ffd24a;
+            font-weight: 800;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .top-actions .action {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            border: none;
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .logout {
+            background: var(--danger);
+            padding: 8px 12px;
+            border-radius: 8px;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        /* Left Sidebar Menu Style */
+        nav.sidebar {
+            background: linear-gradient(180deg, var(--sidebar-bg), #1a335c);
+            padding: 18px;
+            color: #fff;
+            overflow: auto;
+            border-right: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .search {
+            margin-bottom: 12px;
+        }
+
+        .search input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .menu {
+            margin-top: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .menu .item {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 11px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all .14s;
+            font-weight: 700;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .menu .item:hover {
+            transform: translateX(6px);
+            background: var(--sidebar-contrast);
+        }
+
+        .menu .item.active {
+            background: var(--primary);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+        }
+
+        .menu .item svg {
+            opacity: 0.95;
+        }
+
+        /* Slider / Sub-menu Style for Fees */
+        .submenu-container {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding-left: 20px;
+        }
+
+        .submenu-container.open {
+            max-height: 100px;
+            /* Adjust if adding more items later */
+            margin-bottom: 4px;
+        }
+
+        .submenu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.85);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .submenu-item:hover {
+            background: var(--sidebar-contrast);
+            color: #fff;
+            transform: translateX(4px);
+        }
+
+        .submenu-item.active-sub {
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffd24a;
+            font-weight: 700;
+        }
+
+        /* Main Content Container (Right Side) */
+        main.content {
+            padding: 30px;
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            display: none;
+            /* Hidden by default until Fee Ledger is clicked */
+        }
+
+        /* Top Profile Card Design */
+        .profile-card {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border-radius: 0 0 15px 15px;
+            padding: 15px 30px;
+            box-shadow: 0 10px 25px rgba(44, 93, 136, 0.15);
+            border: 1px solid #e1e8ed;
+            border-top: 3px solid #2c5d88;
+            margin-bottom: 40px;
+        }
+
+        .profile-img-container {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid #ccc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 40px;
+        }
+
+        .profile-img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px 100px;
+            width: 100%;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 3px;
+        }
+
+        .label-red {
+            color: #d9381e;
+        }
+
+        .label-green {
+            color: #228b22;
+        }
+
+        .label-blue {
+            color: #0000ff;
+        }
+
+        .label-purple {
+            color: #800080;
+        }
+
+        .info-value {
+            font-size: 13px;
+            color: #333333;
+            font-weight: 500;
+            padding-left: 20px;
+        }
+
+        /* Fee Structure Table Design */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #dcdcdc;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            background-color: #ffffff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        th {
+            background-color: #5182b3;
+            color: #ffffff;
+            font-weight: 600;
+            padding: 12px 10px;
+            border: 1px solid #dcdcdc;
+        }
+
+        td {
+            padding: 12px 10px;
+            border: 1px solid #e9e9e9;
+            color: #000000;
+            font-weight: 500;
+        }
+
+        .note-text {
+            color: #d9381e;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.5;
+            margin-top: 15px;
+        }
+
+        /* Responsive Layout Utilities */
+        @media (max-width: 1000px) {
+            .app {
+                grid-template-columns: 84px 1fr;
+            }
+
+            nav.sidebar {
+                padding: 14px;
+            }
+
+            .menu .item span.label {
+                display: none;
+            }
+
+            .brand .title {
+                display: none;
+            }
+
+            .submenu-container {
+                padding-left: 0;
+                align-items: center;
+            }
+
+            .submenu-item span {
+                display: none;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .app {
+                grid-template-columns: 1fr;
+                grid-template-rows: 72px auto 1fr;
+            }
+
+            nav.sidebar {
+                grid-row: 3;
+                order: 3;
+                display: flex;
+                overflow: auto;
+                flex-direction: row;
+                gap: 8px;
+                padding: 12px;
+            }
+
+            nav.sidebar .menu {
+                flex-direction: row;
+                align-items: center;
+            }
+
+            main.content {
+                grid-row: 2;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .submenu-container {
+                position: absolute;
+                bottom: 70px;
+                background: #1a335c;
+                border-radius: 8px;
+                padding: 8px;
+                box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.2);
+            }
+
+            .submenu-container.open {
+                max-height: 150px;
+            }
+
+            .submenu-item span {
+                display: inline;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <header class="topbar">
+            <div class="top-left">
+                <div class="hamburger" id="hamb" title="Toggle menu" aria-label="Toggle menu">
+                    <svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect y="0" width="20" height="2" rx="1" fill="#fff" />
+                        <rect y="6" width="20" height="2" rx="1" fill="#fff" />
+                        <rect y="12" width="20" height="2" rx="1" fill="#fff" />
+                    </svg>
+                </div>
+
+                <div class="brand" aria-hidden="true">
+                    <div class="logo">DIT</div>
+                    <div>
+                        <div class="title">iNxt</div>
+                        <div class="small" style="color:rgba(255,255,255,0.85); font-size:12px;">Student Portal</div>
+                    </div>
+                </div>
+
+                <div class="welcome" style="font-size:12px;">Welcome <span class="email">1000029307@dit.edu.in</span>
+                    &nbsp; <span style="color:#fff; opacity:0.9">Anmol Malik</span></div>
+            </div>
+
+            <div class="top-actions">
+                <button class="action" title="Decrease font">−</button>
+                <button class="action" title="Increase font">+</button>
+                <button class="action" title="Reset layout">Reset</button>
+                <button class="logout" id="logoutBtn">Logout</button>
+            </div>
+        </header>
+
+        <nav class="sidebar" id="sidebar" aria-label="Main navigation">
+            <div class="search">
+                <input id="menuSearch" placeholder="Search menu here..." aria-label="Search menu" />
+            </div>
+
+            <div class="menu" id="menuList" role="navigation" aria-label="Sidebar menu">
+                <div class="item" data-name="Academics">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2L3 7l9 5 9-5-9-5z" fill="#fff" opacity="0.95" />
+                        <path d="M3 17v-6l9 5 9-5v6l-9 5-9-5z" fill="#fff" opacity="0.12" />
+                    </svg>
+                    <span class="label">Academics</span>
+                </div>
+
+                <div class="item" data-name="Examination">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                        <rect x="3" y="4" width="18" height="16" rx="2" fill="#fff" opacity="0.95" />
+                    </svg>
+                    <span class="label">Examination</span>
+                </div>
+
+                <div class="item" data-name="Back Paper - Registration">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                        <path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#fff"
+                            opacity="0.95" />
+                    </svg>
+                    <span class="label">Back Paper - Registration</span>
+                </div>
+
+                <div class="item" data-name="Industrial Training"><svg width="18" height="18" viewBox="0 0 24 24">
+                        <path d="M3 13h18v8H3z" fill="#fff" opacity="0.9" />
+                    </svg><span class="label">Industrial Training</span></div>
+                <div class="item" data-name="Grievance"><svg width="18" height="18" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" fill="#fff" opacity="0.9" />
+                    </svg><span class="label">Grievance</span></div>
+                <div class="item" data-name="Academic Document"><svg width="18" height="18" viewBox="0 0 24 24">
+                        <path d="M7 2h10v4H7z" fill="#fff" opacity="0.95" />
+                    </svg><span class="label">Academic Document</span></div>
+                <div class="item" data-name="Specialization and Minor"><svg width="18" height="18" viewBox="0 0 24 24">
+                        <path d="M12 2l3 7h7l-5.5 4 2 7L12 16 5.5 20 7.5 13 2 9h7z" fill="#fff" opacity="0.9" />
+                    </svg><span class="label">Specialization and Minor</span></div>
+                <div class="item" data-name="Graduation"><svg width="18" height="18" viewBox="0 0 24 24">
+                        <path d="M12 3L1 9l11 6 9-5.09V17h2V9z" fill="#fff" opacity="0.9" />
+                    </svg><span class="label">Graduation</span></div>
+                <div class="item" data-name="Transport"><svg width="18" height="18" viewBox="0 0 24 24">
+                        <path d="M3 13h18v6H3z" fill="#fff" opacity="0.9" />
+                    </svg><span class="label">Transport</span></div>
+                <div class="item" data-name="Hostel"><svg width="18" height="18" viewBox="0 0 24 24">
+                        <path d="M3 3h18v6H3z" fill="#fff" opacity="0.9" />
+                    </svg><span class="label">Hostel</span></div>
+                <div class="item" data-name="Resources"><svg width="18" height="18" viewBox="0 0 24 24">
+                        <path d="M12 2l7 12H5z" fill="#fff" opacity="0.9" />
+                    </svg><span class="label">Resources</span></div>
+                <div class="item" data-name="My Profile"><svg width="18" height="18" viewBox="0 0 24 24">
+                        <circle cx="12" cy="8" r="3" fill="#fff" opacity="0.95" />
+                        <path d="M6 20a6 6 0 0 1 12 0" fill="#fff" opacity="0.09" />
+                    </svg><span class="label">My Profile</span></div>
+
+                <div class="item" data-name="Fees" id="feesParent">
+                    <svg width="18" height="18" viewBox="0 0 24 24">
+                        <rect x="4" y="4" width="16" height="16" rx="2" fill="#fff" opacity="0.9" />
+                    </svg>
+                    <span class="label">Fees</span>
+                </div>
+
+                <div class="submenu-container" id="feesSubmenu">
+                    <div class="submenu-item" id="feeLedgerBtn">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"
+                                fill="#fff" />
+                        </svg>
+                        <span>Fee Ledger</span>
+                    </div>
+                </div>
+
+                <div class="item" data-name="Mentor & Mentee"><svg width="18" height="18" viewBox="0 0 24 24">
+                        <path d="M6 3h12v6H6z" fill="#fff" opacity="0.9" />
+                    </svg><span class="label">Mentor & Mentee</span></div>
+                <div class="item" data-name="Indiscipline Process"><svg width="18" height="18" viewBox="0 0 24 24">
+                        <path d="M12 2l3 7h7v2H2V9h7z" fill="#fff" opacity="0.9" />
+                    </svg><span class="label">Indiscipline Process</span></div>
+            </div>
+        </nav>
+
+        <main class="content" role="main">
+            <div class="container" id="mainPageContainer">
+
+                <div class="profile-card">
+                    <div class="profile-img-container">
+                        <img id="student-photo" src="./screenshot 2025-12-13 at 10.20.55 pm-2.png" alt="Student Photo">
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label label-red">🪪 Student ID</span>
+                            <span class="info-value" id="student-id">1000029307</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label label-blue">👤 Student Name</span>
+                            <span class="info-value" id="student-name">Anmol Malik</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label label-green">📱 Mobile Number</span>
+                            <span class="info-value" id="student-mobile">9410650364</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label label-purple">✉️ Email ID</span>
+                            <span class="info-value" id="student-email">anmolmalikk29@outlook.com</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Semester/Trimester</th>
+                                <th>Tution Fees</th>
+                                <th>Academic Fees</th>
+                                <th>Due Start Date</th>
+                                <th>Due End Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fee-table-body">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="note-text">
+                    Note:The Applicable Scholarship on Tution Fee Shall be Granted to Permanent Residents of
+                    Uttarkhand/Other Himalayan States,Merit,Girls and Others in All UG/PG Programmes
+                </div>
+
+            </div>
+        </main>
+
+    </div>
+
+    <script>
+        // 20% Adjusted Structured Dataset
+        const feeData = [
+            { sem: "1", tuition: 68900, academic: 43750, start: "15/06/2025", end: "15/07/2025" },
+            { sem: "2", tuition: 68900, academic: 43750, start: "15/11/2025", end: "15/12/2025" },
+            { sem: "3", tuition: 83555, academic: 50905, start: "15/06/2026", end: "15/07/2026" },
+            { sem: "4", tuition: 83555, academic: 50905, start: "15/11/2026", end: "15/12/2026" },
+            { sem: "5", tuition: 87770, academic: 53470, start: "15/06/2027", end: "15/07/2027" },
+            { sem: "6", tuition: 87770, academic: 53470, start: "15/11/2027", end: "15/12/2027" },
+            { sem: "7", tuition: 92160, academic: 56160, start: "15/06/2028", end: "15/07/2028" },
+            { sem: "8", tuition: 92160, academic: 56160, start: "15/11/2028", end: "15/12/2028" }
+        ];
+
+        const tableBody = document.getElementById("fee-table-body");
+
+        feeData.forEach(row => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+            <td style="font-weight: 700;">${row.sem}</td>
+            <td style="font-weight: 700;">${row.tuition}</td>
+            <td style="font-weight: 700;">${row.academic}</td>
+            <td>${row.start}</td>
+            <td>${row.end}</td>
+        `;
+            tableBody.appendChild(tr);
+        });
+
+        // Sidebar Interactive Filtering Engine
+        const menuSearch = document.getElementById('menuSearch');
+        const menuItems = Array.from(document.querySelectorAll('#menuList .item'));
+        menuSearch.addEventListener('input', function () {
+            const q = this.value.trim().toLowerCase();
+            menuItems.forEach(it => {
+                const name = it.getAttribute('data-name') || it.textContent;
+                it.style.display = name.toLowerCase().includes(q) ? '' : 'none';
+            });
+        });
+
+        // Mobile / Desktop Grid Toggling Script
+        const hamb = document.getElementById('hamb');
+        const sidebar = document.getElementById('sidebar');
+        hamb.addEventListener('click', function () {
+            if (window.innerWidth <= 720) {
+                if (sidebar.style.display === 'flex') sidebar.style.display = 'none';
+                else sidebar.style.display = 'flex';
+                return;
+            }
+            if (sidebar.style.width === '84px') {
+                sidebar.style.width = '';
+                sidebar.querySelectorAll('.label').forEach(s => s.style.display = '');
+                menuItems.forEach(i => i.style.justifyContent = 'flex-start');
+            } else {
+                sidebar.style.width = '84px';
+                sidebar.querySelectorAll('.label').forEach(s => s.style.display = 'none');
+                menuItems.forEach(i => i.style.justifyContent = 'center');
+            }
+        });
+
+        // Slider toggle element hooks
+        const feesParent = document.getElementById('feesParent');
+        const feesSubmenu = document.getElementById('feesSubmenu');
+        const feeLedgerBtn = document.getElementById('feeLedgerBtn');
+        const mainPageContainer = document.getElementById('mainPageContainer');
+
+        // Clicking on "Fees" toggles the Dropdown Slider
+        feesParent.addEventListener('click', function () {
+            menuItems.forEach(x => x.classList.remove('active'));
+            this.classList.add('active');
+            feesSubmenu.classList.toggle('open');
+        });
+
+        // Clicking on "Fee Ledger" opens up the actual content
+        feeLedgerBtn.addEventListener('click', function (e) {
+            e.stopPropagation(); // Stops parent trigger
+            document.querySelectorAll('.submenu-item').forEach(x => x.classList.remove('active-sub'));
+            this.classList.add('active-sub');
+
+            // Show the database elements
+            mainPageContainer.style.display = 'block';
+        });
+
+        // Core Router State Configurations for other tabs
+        menuItems.forEach(it => {
+            if (it.getAttribute('data-name') === 'Fees') return; // Handled separately above
+
+            it.addEventListener('click', function () {
+                const name = this.getAttribute('data-name');
+
+                // Hide submenu and content if moving away from fees
+                feesSubmenu.classList.remove('open');
+                mainPageContainer.style.display = 'none';
+                feeLedgerBtn.classList.remove('active-sub');
+
+                if (name === 'Academics') {
+                    window.location.href = 'https://ditnexushomepage.netlify.app';
+                    return;
+                }
+                if (name === 'Examination') {
+                    window.location.href = 'https://examinationresultt.netlify.app/#';
+                    return;
+                }
+                if (name === 'My Profile') {
+                    window.location.href = 'https://personaldetailss.netlify.app';
+                    return;
+                }
+                if (name == 'Hostel') {
+                    window.location.href = 'https://hosteldetailss.netlify.app';
+                    return;
+                }
+                menuItems.forEach(x => x.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // System Termination Validation Hook
+        document.getElementById('logoutBtn').addEventListener('click', function () {
+            if (confirm('Do you want to logout?')) {
+                window.location.href = 'https://ditnexuslogin.netlify.app';
+            }
+        });
+    </script>
+
+</body>
+
+</html>
